@@ -1,0 +1,90 @@
+#include <iostream>
+#include <string>
+#include <cctype>
+#include <algorithm>
+
+using namespace std;
+
+bool esPalindromo(string texto) {
+    string limpio = "";
+
+    for (char c : texto) {
+        if (isalnum(static_cast<unsigned char>(c))) {
+            limpio += tolower(static_cast<unsigned char>(c));
+        }
+    }
+
+    int izquierda = 0;
+    int derecha = limpio.length() - 1;
+
+    while (izquierda < derecha) {
+        if (limpio[izquierda] != limpio[derecha]) {
+            return false;
+        }
+        izquierda++;
+        derecha--;
+    }
+
+    return !limpio.empty();
+}
+
+bool esCapicua(long long numero) {
+    if (numero < 0) return false;
+
+    long long original = numero;
+    long long invertido = 0;
+
+    while (numero > 0) {
+        int digito = numero % 10;
+        invertido = (invertido * 10) + digito;
+        numero /= 10;
+    }
+
+    return original == invertido;
+}
+
+int main() {
+    int opcion;
+
+    do {
+        cout << "\n===============================" << endl;
+        cout << "   PALINDROMOS Y CAPICUAS" << endl;
+        cout << "===============================" << endl;
+        cout << "1. Verificar frase o palabra (Palindromo)" << endl;
+        cout << "2. Verificar numero entero (Capicua)" << endl;
+        cout << "3. Salir" << endl;
+        cout << "Elige una opcion: ";
+        cin >> opcion;
+
+        cin.ignore();
+
+        if (opcion == 1) {
+            string frase;
+            cout << "Ingresa una palabra o frase: ";
+            getline(cin, frase);
+
+            if (esPalindromo(frase)) {
+                cout << "-> Es un PALINDROMO." << endl;
+            } else {
+                cout << "-> NO es un palindromo." << endl;
+            }
+
+        } else if (opcion == 2) {
+            long long num;
+            cout << "Ingresa un numero entero: ";
+            cin >> num;
+
+            if (esCapicua(num)) {
+                cout << "-> Es un numero CAPICUA." << endl;
+            } else {
+                cout << "-> NO es un numero capicua." << endl;
+            }
+
+        } else if (opcion != 3) {
+            cout << "Opcion no valida." << endl;
+        }
+
+    } while (opcion != 3);
+
+    return 0;
+}

@@ -1,0 +1,16 @@
+#include <iostream>
+
+void imprimirNumeros(int inicio, int fin);
+
+int main()
+{
+    imprimirNumeros(1, 10);
+}
+
+ void imprimirNumeros(int inicio, int fin) {
+    for (int i = inicio; i <= fin; ++i) {
+        std::cout << i << " ";
+    }
+    std::cout << std::endl;
+
+}

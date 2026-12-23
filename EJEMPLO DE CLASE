@@ -1,0 +1,237 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+
+using namespace std;
+
+struct MetricasSeleccion {
+    vector<int> ordenado;
+    long long comparaciones;
+    long long intercambios;
+    long long intercambios_efectivos; // Excluye intercambios consigo mismo (idx == i)
+
+    MetricasSeleccion() : comparaciones(0), intercambios(0), intercambios_efectivos(0) {}
+};
+
+struct MetricasInsercion {
+    vector<int> ordenado;
+    long long comparaciones;
+    long long desplazamientos;
+
+    MetricasInsercion() : comparaciones(0), desplazamientos(0) {}
+};
+
+struct ResultadoBusquedaMax {
+    int mayor_gasto;
+    int indice_dia;
+    string nombre_dia;
+    long long comparaciones;
+
+    ResultadoBusquedaMax() : mayor_gasto(0), indice_dia(-1), nombre_dia(""), comparaciones(0) {}
+};
+
+void imprimirArreglo(const vector<int>& arr) {
+    cout << "[";
+    for (size_t i = 0; i < arr.size(); ++i) {
+        cout << arr[i];
+        if (i + 1 < arr.size()) {
+            cout << ", ";
+        }
+    }
+    cout << "]";
+}
+
+// 1. Ordenamiento por seleccion de mayor a menor
+MetricasSeleccion ordenSeleccionDescendente(vector<int> datos, bool mostrar_pasos) {
+    MetricasSeleccion res;
+    int n = static_cast<int>(datos.size());
+
+    if (mostrar_pasos) {
+        cout << "\n[Seleccion Descendente - Paso a Paso]\n";
+        cout << "Inicio: ";
+        imprimirArreglo(datos);
+        cout << "\n";
+    }
+
+    for (int i = 0; i < n - 1; ++i) {
+        int idx_max = i;
+        for (int j = i + 1; j < n; ++j) {
+            res.comparaciones++;
+            if (datos[j] > datos[idx_max]) {
+                idx_max = j;
+            }
+        }
+
+        // Intercambio directo en la etapa i
+        int temp = datos[i];
+        datos[i] = datos[idx_max];
+        datos[idx_max] = temp;
+        res.intercambios++;
+
+        if (idx_max != i) {
+            res.intercambios_efectivos++;
+        }
+
+        if (mostrar_pasos) {
+            cout << "Etapa " << (i + 1) << " (max=" << datos[i] << " desde pos " << idx_max << ") -> ";
+            imprimirArreglo(datos);
+            cout << "\n";
+        }
+    }
+
+    res.ordenado = datos;
+    return res;
+}
+
+// Ordenamiento por insercion de mayor a menor (para comparar con seleccion)
+MetricasInsercion ordenInsercionDescendente(vector<int> datos) {
+    MetricasInsercion res;
+    int n = static_cast<int>(datos.size());
+
+    for (int i = 1; i < n; ++i) {
+        int clave = datos[i];
+        int j = i - 1;
+
+        while (j >= 0) {
+            res.comparaciones++;
+            if (datos[j] < clave) {
+                datos[j + 1] = datos[j];
+                res.desplazamientos++;
+                j--;
+            } else {
+                break;
+            }
+        }
+        datos[j + 1] = clave;
+    }
+
+    res.ordenado = datos;
+    return res;
+}
+
+// 3. Busqueda secuencial para hallar el gasto mas alto y su dia
+ResultadoBusquedaMax busquedaSecuencialMaximo(const vector<int>& gastos, const vector<string>& dias) {
+    ResultadoBusquedaMax res;
+    if (gastos.empty() || gastos.size() != dias.size()) {
+        return res;
+    }
+
+    res.mayor_gasto = gastos[0];
+    res.indice_dia = 0;
+    res.nombre_dia = dias[0];
+
+    for (size_t i = 1; i < gastos.size(); ++i) {
+        res.comparaciones++;
+        if (gastos[i] > res.mayor_gasto) {
+            res.mayor_gasto = gastos[i];
+            res.indice_dia = static_cast<int>(i);
+            res.nombre_dia = dias[i];
+        }
+    }
+
+    return res;
+}
+
+void evaluarEscenarioComparativo(const string& titulo, const vector<int>& datos) {
+    MetricasSeleccion sel = ordenSeleccionDescendente(datos, false);
+    MetricasInsercion ins = ordenInsercionDescendente(datos);
+
+    cout << "\nEscenario: " << titulo << "\n";
+    cout << "  Entrada    : ";
+    imprimirArreglo(datos);
+    cout << "\n";
+    cout << "  Orden final: ";
+    imprimirArreglo(sel.ordenado);
+    cout << "\n";
+    cout << "  Seleccion  -> Comparaciones: " << sel.comparaciones
+         << " | Intercambios: " << sel.intercambios
+         << " (sin auto-swap: " << sel.intercambios_efectivos << ")\n";
+    cout << "  Insercion  -> Comparaciones: " << ins.comparaciones
+         << " | Desplazamientos: " << ins.desplazamientos << "\n";
+}
+
+int main() {
+    vector<string> dias;
+    dias.push_back("Lunes");
+    dias.push_back("Martes");
+    dias.push_back("Miercoles");
+    dias.push_back("Jueves");
+    dias.push_back("Viernes");
+    dias.push_back("Sabado");
+    dias.push_back("Domingo");
+
+    int raw_gastos[] = {12, 5, 20, 8, 15, 3, 10};
+    vector<int> gastos(raw_gastos, raw_gastos + 7);
+
+    cout << "====================================================================\n";
+    cout << "PROBLEMA: EN QUE SE ME VA LA PLATA? (ANALISIS DE GASTOS SEMANALES)\n";
+    cout << "====================================================================\n";
+
+    // 1. Ordenar de mayor a menor con seleccion
+    MetricasSeleccion sel_base = ordenSeleccionDescendente(gastos, true);
+    MetricasInsercion ins_base = ordenInsercionDescendente(gastos);
+
+    cout << "\n[1] GASTOS ORDENADOS DE MAYOR A MENOR (SELECCION): ";
+    imprimirArreglo(sel_base.ordenado);
+    cout << "\n";
+
+    // 2. Total, promedio y dias por encima del promedio
+    int suma_total = 0;
+    for (size_t i = 0; i < gastos.size(); ++i) {
+        suma_total += gastos[i];
+    }
+    double promedio = static_cast<double>(suma_total) / static_cast<double>(gastos.size());
+
+    int dias_sobre_promedio = 0;
+    cout << "\n[2] RESUMEN FINANCIERO SEMANAL\n";
+    cout << fixed << setprecision(2);
+    cout << "    - Gasto total    : S/ " << suma_total << "\n";
+    cout << "    - Promedio diario: S/ " << promedio << "\n";
+    cout << "    - Dias por encima del promedio (> S/ " << promedio << "):\n";
+
+    for (size_t i = 0; i < gastos.size(); ++i) {
+        if (static_cast<double>(gastos[i]) > promedio) {
+            dias_sobre_promedio++;
+            cout << "        * " << dias[i] << ": S/ " << gastos[i] << "\n";
+        }
+    }
+    cout << "    - Cantidad de dias sobre el promedio: " << dias_sobre_promedio << "\n";
+
+    // 3. Busqueda secuencial del gasto mas alto
+    ResultadoBusquedaMax max_res = busquedaSecuencialMaximo(gastos, dias);
+    cout << "\n[3] BUSQUEDA SECUENCIAL DEL GASTO MAS ALTO\n";
+    cout << "    - Mayor gasto   : S/ " << max_res.mayor_gasto << "\n";
+    cout << "    - Dia           : " << max_res.nombre_dia << " (indice " << max_res.indice_dia << ")\n";
+    cout << "    - Comparaciones : " << max_res.comparaciones << "\n";
+
+    // 4. Comparacion seleccion vs insercion en la lista original
+    cout << "\n[4] COMPARACION EN LISTA ORIGINAL: SELECCION VS INSERCION\n";
+    cout << "    - Seleccion -> Comparaciones: " << sel_base.comparaciones
+         << ", Intercambios: " << sel_base.intercambios
+         << " (efectivos: " << sel_base.intercambios_efectivos << ")\n";
+    cout << "    - Insercion -> Comparaciones: " << ins_base.comparaciones
+         << ", Desplazamientos: " << ins_base.desplazamientos << "\n";
+
+    // 5. Dos escenarios extra (ya ordenado e invertido)
+    int raw_ordenado[] = {20, 15, 12, 10, 8, 5, 3};
+    vector<int> ya_ordenado(raw_ordenado, raw_ordenado + 7);
+
+    int raw_invertido[] = {3, 5, 8, 10, 12, 15, 20};
+    vector<int> invertido(raw_invertido, raw_invertido + 7);
+
+    cout << "\n[5] ESCENARIOS EXTRA (YA ORDENADO E INVERTIDO)\n";
+    evaluarEscenarioComparativo("Ya ordenado de mayor a menor", ya_ordenado);
+    evaluarEscenarioComparativo("Invertido (menor a mayor)", invertido);
+
+    cout << "\n[INTERPRETACION]\n";
+    cout << "    - Seleccion siempre hace 21 comparaciones (n*(n-1)/2) y 6 intercambios\n"
+         << "      en el esquema por etapa, sin importar el orden inicial.\n"
+         << "    - Insercion hace 13 comparaciones en el caso original, solo 6 en el\n"
+         << "      caso ya ordenado (0 desplazamientos) y hasta 21 comparaciones con\n"
+         << "      21 desplazamientos cuando esta invertido.\n"
+         << "    - Por tanto, insercion trabaja menos cuando la lista ya esta ordenada\n"
+         << "      o casi ordenada, mientras que seleccion mantiene un costo fijo.\n";
+
+    return 0;
+}

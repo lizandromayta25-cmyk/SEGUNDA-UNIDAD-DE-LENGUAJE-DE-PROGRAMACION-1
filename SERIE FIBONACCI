@@ -1,0 +1,34 @@
+#include <iostream>
+
+using namespace std;
+
+int fibo(int n);
+
+int main()
+{
+    cout << "hello world" << endl;
+    int n;
+
+    cout << "ingresar un numero entero y positivo n:";
+    cin >> n;
+
+    cout << "Serie de Fibonacci hasta la posicion " << n << ": ";
+    for (int i = 0; i <= n; i++) {
+        cout << fibo(i);
+        if (i < n) {
+            cout << ", ";
+        }
+    }
+    cout << endl;
+
+    cout << "el termino de posicion " << n << " de la serie de Fibonacci es :" << fibo(n) << endl;
+
+    return 0;
+}
+
+int fibo(int n) {
+    if (n <= 1)
+        return n;
+    else
+        return fibo(n - 1) + fibo(n - 2);
+}

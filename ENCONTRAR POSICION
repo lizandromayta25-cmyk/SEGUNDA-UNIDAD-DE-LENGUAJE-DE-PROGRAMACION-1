@@ -1,0 +1,25 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int arreglo[] = {64, 25, 12, 22, 11};
+    int n = 5;
+    int buscado = 22;
+    int posicion = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (arreglo[i] == buscado) {
+            posicion = i;
+               break;
+        }
+    }
+
+    if (posicion != 0) {
+        cout << "Encontrado en la posicion: " << posicion << endl;
+    } else {
+        cout << "No encontrado" << endl;
+    }
+    
+    return 0;
+    
+}

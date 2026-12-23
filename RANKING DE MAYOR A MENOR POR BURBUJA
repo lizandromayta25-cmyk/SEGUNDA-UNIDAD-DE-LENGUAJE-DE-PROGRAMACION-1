@@ -1,0 +1,233 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+
+using namespace std;
+
+// Guarda el estado final del arreglo y las metricas de ejecucion
+struct ResultadoBurbuja {
+    vector<int> ordenado;
+    long long pasadas;
+    long long comparaciones;
+    long long intercambios;
+
+    ResultadoBurbuja() : pasadas(0), comparaciones(0), intercambios(0) {}
+};
+
+// Guarda los indicadores academicos de las notas
+struct ResumenAcademico {
+    double promedio;
+    int total_estudiantes;
+    int aprobados;
+    int desaprobados;
+
+    ResumenAcademico() : promedio(0.0), total_estudiantes(0), aprobados(0), desaprobados(0) {}
+};
+
+// Imprime los elementos de un vector separados por comas
+void imprimirVector(const vector<int>& datos) {
+    cout << "[";
+    for (size_t i = 0; i < datos.size(); ++i) {
+        cout << datos[i];
+        if (i + 1 < datos.size()) {
+            cout << ", ";
+        }
+    }
+    cout << "]";
+}
+
+// Ordena de mayor a menor usando burbuja con bandera; opcionalmente muestra cada pasada
+ResultadoBurbuja burbujaDescendente(vector<int> notas, bool mostrar_traza) {
+    ResultadoBurbuja res;
+    int n = static_cast<int>(notas.size());
+
+    if (mostrar_traza) {
+        cout << "\n--- TRAZA PASO A PASO (BURBUJA DESCENDENTE CON BANDERA) ---\n";
+        cout << "Estado inicial: ";
+        imprimirVector(notas);
+        cout << "\n";
+    }
+
+    for (int i = 0; i < n - 1; ++i) {
+        res.pasadas++;
+        bool hubo_cambio = false;
+        long long comp_pasada = 0;
+        long long inter_pasada = 0;
+
+        for (int j = 0; j < n - 1 - i; ++j) {
+            res.comparaciones++;
+            comp_pasada++;
+
+            if (notas[j] < notas[j + 1]) {
+                int temp = notas[j];
+                notas[j] = notas[j + 1];
+                notas[j + 1] = temp;
+
+                res.intercambios++;
+                inter_pasada++;
+                hubo_cambio = true;
+            }
+        }
+
+        if (mostrar_traza) {
+            cout << "Pasada " << res.pasadas << " -> ";
+            imprimirVector(notas);
+            cout << " | Comp: " << comp_pasada
+                 << " | Inter: " << inter_pasada
+                 << " | Bandera (hubo_cambio): " << (hubo_cambio ? "SI" : "NO");
+            if (!hubo_cambio) {
+                cout << " -> Detenido por bandera";
+            }
+            cout << "\n";
+        }
+
+        if (!hubo_cambio) {
+            break;
+        }
+    }
+
+    res.ordenado = notas;
+    return res;
+}
+
+// Calcula promedio, aprobados y desaprobados (nota aprobatoria >= 11)
+ResumenAcademico calcularResumen(const vector<int>& notas, int nota_minima) {
+    ResumenAcademico resumen;
+    resumen.total_estudiantes = static_cast<int>(notas.size());
+
+    if (notas.empty()) {
+        return resumen;
+    }
+
+    int suma = 0;
+    for (size_t i = 0; i < notas.size(); ++i) {
+        suma += notas[i];
+        if (notas[i] >= nota_minima) {
+            resumen.aprobados++;
+        } else {
+            resumen.desaprobados++;
+        }
+    }
+
+    resumen.promedio = static_cast<double>(suma) / static_cast<double>(resumen.total_estudiantes);
+    return resumen;
+}
+
+// Ejecuta y muestra el reporte completo para un escenario dado
+ResultadoBurbuja ejecutarEscenario(const string& nombre_escenario,
+                                   const vector<int>& notas_iniciales,
+                                   bool mostrar_traza) {
+    cout << "\n====================================================================\n";
+    cout << "ESCENARIO: " << nombre_escenario << "\n";
+    cout << "====================================================================\n";
+
+    cout << "Notas iniciales: ";
+    imprimirVector(notas_iniciales);
+    cout << "\n";
+
+    ResultadoBurbuja res = burbujaDescendente(notas_iniciales, mostrar_traza);
+    ResumenAcademico resumen = calcularResumen(res.ordenado, 11);
+
+    cout << "\n[1] RANKING DE MAYOR A MENOR\n";
+    cout << "    Orden final : ";
+    imprimirVector(res.ordenado);
+    cout << "\n\n";
+
+    cout << "    " << left << setw(10) << "Puesto"
+         << setw(10) << "Nota"
+         << setw(15) << "Condicion" << "\n";
+    cout << "    " << string(35, '-') << "\n";
+
+    for (size_t i = 0; i < res.ordenado.size(); ++i) {
+        int nota = res.ordenado[i];
+        string condicion = (nota >= 11) ? "APROBADO" : "DESAPROBADO";
+        cout << "    " << left << setw(10) << (i + 1)
+             << setw(10) << nota
+             << setw(15) << condicion << "\n";
+    }
+
+    cout << "\n[2] PROMEDIO Y APROBADOS\n";
+    cout << fixed << setprecision(2);
+    cout << "    - Total de companeros : " << resumen.total_estudiantes << "\n";
+    cout << "    - Promedio del grupo  : " << resumen.promedio << "\n";
+    cout << "    - Aprobados (>= 11)   : " << resumen.aprobados << "\n";
+    cout << "    - Desaprobados (< 11) : " << resumen.desaprobados << "\n";
+
+    cout << "\n[3] COSTO DEL ALGORITMO\n";
+    cout << "    - Pasadas             : " << res.pasadas << "\n";
+    cout << "    - Comparaciones       : " << res.comparaciones << "\n";
+    cout << "    - Intercambios        : " << res.intercambios << "\n";
+
+    return res;
+}
+
+// Muestra la tabla comparativa entre los tres escenarios y la interpretacion
+void mostrarComparativaEInterpretacion(const ResultadoBurbuja& caso_base,
+                                        const ResultadoBurbuja& mejor_caso,
+                                        const ResultadoBurbuja& peor_caso) {
+    cout << "\n====================================================================\n";
+    cout << "[4] CUADRO COMPARATIVO DE ESCENARIOS (n = 8)\n";
+    cout << "====================================================================\n";
+    cout << left << setw(28) << "Escenario"
+         << setw(12) << "Pasadas"
+         << setw(16) << "Comparaciones"
+         << setw(16) << "Intercambios" << "\n";
+    cout << string(72, '-') << "\n";
+
+    cout << left << setw(28) << "1. Grupo original"
+         << setw(12) << caso_base.pasadas
+         << setw(16) << caso_base.comparaciones
+         << setw(16) << caso_base.intercambios << "\n";
+
+    cout << left << setw(28) << "2. Mejor caso (ordenado)"
+         << setw(12) << mejor_caso.pasadas
+         << setw(16) << mejor_caso.comparaciones
+         << setw(16) << mejor_caso.intercambios << "\n";
+
+    cout << left << setw(28) << "3. Peor caso (inverso)"
+         << setw(12) << peor_caso.pasadas
+         << setw(16) << peor_caso.comparaciones
+         << setw(16) << peor_caso.intercambios << "\n";
+
+    cout << "\n====================================================================\n";
+    cout << "[5] INTERPRETACION DE RESULTADOS\n";
+    cout << "====================================================================\n";
+    cout << "- Desempeno del grupo: El promedio es 13.25 y 6 de 8 companeros\n"
+         << "  (75%) aprobaron con nota minima de 11; el primer puesto obtuvo 20.\n"
+         << "- Efecto de la bandera: Permite detener el algoritmo apenas una\n"
+         << "  pasada completa no realiza intercambios. En el mejor caso solo\n"
+         << "  hace 1 pasada y 7 comparaciones (0 intercambios), evitando las\n"
+         << "  pasadas restantes.\n"
+         << "- Impacto del desorden: En las notas originales hizo 5 pasadas,\n"
+         << "  25 comparaciones y 11 intercambios. En el peor caso (menor a\n"
+         << "  mayor) alcanzo el maximo de 7 pasadas, 28 comparaciones y\n"
+         << "  28 intercambios (comportamiento cuadratico O(n^2)).\n";
+}
+
+int main() {
+    // Datos del problema: 8 notas en escala vigesimal (aprueba con 11)
+    int raw_grupo[] = {12, 17, 9, 15, 20, 11, 14, 8};
+    vector<int> notas_grupo(raw_grupo, raw_grupo + 8);
+
+    // Mejor caso: ya ordenadas de mayor a menor
+    int raw_mejor[] = {20, 17, 15, 14, 12, 11, 9, 8};
+    vector<int> notas_mejor_caso(raw_mejor, raw_mejor + 8);
+
+    // Peor caso: ordenadas de menor a mayor (inverso al ranking buscado)
+    int raw_peor[] = {8, 9, 11, 12, 14, 15, 17, 20};
+    vector<int> notas_peor_caso(raw_peor, raw_peor + 8);
+
+    ResultadoBurbuja res_base = ejecutarEscenario(
+        "Notas del primer examen (grupo original)", notas_grupo, true);
+
+    ResultadoBurbuja res_mejor = ejecutarEscenario(
+        "Mejor caso (notas ya ordenadas de mayor a menor)", notas_mejor_caso, false);
+
+    ResultadoBurbuja res_peor = ejecutarEscenario(
+        "Peor caso (notas ordenadas de menor a mayor)", notas_peor_caso, false);
+
+    mostrarComparativaEInterpretacion(res_base, res_mejor, res_peor);
+
+    return 0;
+}

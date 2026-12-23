@@ -1,0 +1,42 @@
+#include <iostream>
+#include <cstring>
+
+using namespace std;
+
+int main() {
+    char nombre[30];
+    char apPaterno[30];
+    char apMaterno[30];
+    char completo[100];
+    char nota[10];
+
+    cout << "Nombre: ";
+    cin.getline(nombre, 30);
+
+    cout << "apellido paterno: ";
+    cin.getline(apPaterno, 30);
+
+    cout << "apellido materno: ";
+    cin.getline(apMaterno, 30);
+
+    cout << "nota: ";
+    cin.getline(nota, 10);
+
+    cout << "\nTu nombre tiene " << strlen(nombre) << " letras" << endl;
+
+    strcpy(completo, nombre);
+    strcat(completo, " ");
+    strcat(completo, apPaterno);
+    strcat(completo, " ");
+    strcat(completo, apMaterno);
+
+    cout << "Nombre completo: " << completo << endl;
+    cout << "Nota obtenida: " << nota << endl;
+
+    if (strcmp(nombre, "Edith") == 0)
+        cout << "Hola, Edith!" << endl;
+    else
+        cout << "No eres Edith" << endl;
+
+    return 0;
+}

@@ -1,0 +1,310 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+
+using namespace std;
+
+struct Plato {
+    int orden_pizarra;
+    string nombre;
+    int precio;
+    int unidades;
+    int ingreso;
+};
+
+struct MetricasBurbuja {
+    long long pasadas;
+    long long comparaciones;
+    long long intercambios;
+
+    MetricasBurbuja() : pasadas(0), comparaciones(0), intercambios(0) {}
+};
+
+// Retorna true si 'b' debe ir antes que 'a' en el ranking:
+// 1) Mayor ingreso primero
+// 2) A igual ingreso, mayor cantidad de unidades primero
+bool debeIrAntes(const Plato& a, const Plato& b) {
+    if (b.ingreso != a.ingreso) {
+        return b.ingreso > a.ingreso;
+    }
+    return b.unidades > a.unidades;
+}
+
+// Calcula el ingreso (precio * unidades) para cada plato
+void calcularIngresos(vector<Plato>& platos) {
+    for (size_t i = 0; i < platos.size(); ++i) {
+        platos[i].ingreso = platos[i].precio * platos[i].unidades;
+    }
+}
+
+// Ordena el ranking usando burbuja con bandera y registra metricas
+MetricasBurbuja ordenarRankingBurbuja(vector<Plato>& platos, bool mostrar_pasadas) {
+    MetricasBurbuja m;
+    int n = static_cast<int>(platos.size());
+
+    if (mostrar_pasadas) {
+        cout << "\n--- TRAZA DE ORDENAMIENTO (BURBUJA CON BANDERA) ---\n";
+    }
+
+    for (int i = 0; i < n - 1; ++i) {
+        m.pasadas++;
+        bool hubo_cambio = false;
+        long long comp_pasada = 0;
+        long long inter_pasada = 0;
+
+        for (int j = 0; j < n - 1 - i; ++j) {
+            m.comparaciones++;
+            comp_pasada++;
+
+            if (debeIrAntes(platos[j], platos[j + 1])) {
+                Plato temp = platos[j];
+                platos[j] = platos[j + 1];
+                platos[j + 1] = temp;
+
+                m.intercambios++;
+                inter_pasada++;
+                hubo_cambio = true;
+            }
+        }
+
+        if (mostrar_pasadas) {
+            cout << "Pasada " << m.pasadas
+                 << " | Comparaciones: " << comp_pasada
+                 << " | Intercambios: " << inter_pasada
+                 << " | Bandera (hubo_cambio): " << (hubo_cambio ? "SI" : "NO");
+            if (!hubo_cambio) {
+                cout << " -> Corte anticipado";
+            }
+            cout << "\n";
+        }
+
+        if (!hubo_cambio) {
+            break;
+        }
+    }
+
+    return m;
+}
+
+// Imprime la tabla completa del ranking
+void imprimirRanking(const vector<Plato>& ranking) {
+    cout << left
+         << setw(8)  << "Puesto"
+         << setw(18) << "Plato"
+         << setw(12) << "Precio(S/)"
+         << setw(11) << "Unidades"
+         << setw(13) << "Ingreso(S/)"
+         << setw(14) << "Pizarra orig." << "\n";
+    cout << string(76, '-') << "\n";
+
+    for (size_t i = 0; i < ranking.size(); ++i) {
+        cout << left
+             << setw(8)  << (i + 1)
+             << setw(18) << ranking[i].nombre
+             << setw(12) << ranking[i].precio
+             << setw(11) << ranking[i].unidades
+             << setw(13) << ranking[i].ingreso
+             << setw(14) << ranking[i].orden_pizarra << "\n";
+    }
+}
+
+// Busqueda secuencial 4(a): retorna puesto (1-based) o -1 si no existe
+int buscarPuestoPorNombre(const vector<Plato>& ranking, const string& nombre_buscado, long long& comparaciones) {
+    comparaciones = 0;
+    for (size_t i = 0; i < ranking.size(); ++i) {
+        comparaciones++;
+        if (ranking[i].nombre == nombre_buscado) {
+            return static_cast<int>(i) + 1;
+        }
+    }
+    return -1;
+}
+
+// Busqueda secuencial 4(b): retorna indice (0-based) del primer plato con ingreso < limite, o -1
+int buscarPrimerPlatoMenorIngreso(const vector<Plato>& ranking, int limite_ingreso, long long& comparaciones) {
+    comparaciones = 0;
+    for (size_t i = 0; i < ranking.size(); ++i) {
+        comparaciones++;
+        if (ranking[i].ingreso < limite_ingreso) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+// Construye un vector en orden inverso exacto respecto al ranking dado
+vector<Plato> construirInvertido(const vector<Plato>& ranking) {
+    vector<Plato> inv;
+    for (size_t i = ranking.size(); i > 0; --i) {
+        inv.push_back(ranking[i - 1]);
+    }
+    return inv;
+}
+
+void probarEscenarioExtra(const string& titulo, vector<Plato> datos) {
+    calcularIngresos(datos);
+    MetricasBurbuja m = ordenarRankingBurbuja(datos, false);
+
+    cout << "\nEscenario: " << titulo << "\n";
+    cout << "  Pasadas: " << m.pasadas
+         << " | Comparaciones: " << m.comparaciones
+         << " | Intercambios: " << m.intercambios << "\n";
+    cout << "  Orden final de ingresos: ";
+    for (size_t i = 0; i < datos.size(); ++i) {
+        cout << datos[i].nombre << " (S/ " << datos[i].ingreso << ")"
+             << (i + 1 < datos.size() ? ", " : "");
+    }
+    cout << "\n";
+}
+
+int main() {
+    vector<Plato> menu;
+
+    Plato p1; p1.orden_pizarra = 1; p1.nombre = "Aji de gallina";  p1.precio = 8;  p1.unidades = 45; p1.ingreso = 0;
+    Plato p2; p2.orden_pizarra = 2; p2.nombre = "Chairo";          p2.precio = 5;  p2.unidades = 60; p2.ingreso = 0;
+    Plato p3; p3.orden_pizarra = 3; p3.nombre = "Trucha frita";    p3.precio = 12; p3.unidades = 25; p3.ingreso = 0;
+    Plato p4; p4.orden_pizarra = 4; p4.nombre = "Lomo saltado";    p4.precio = 10; p4.unidades = 50; p4.ingreso = 0;
+    Plato p5; p5.orden_pizarra = 5; p5.nombre = "Sopa de quinua";  p5.precio = 4;  p5.unidades = 70; p5.ingreso = 0;
+    Plato p6; p6.orden_pizarra = 6; p6.nombre = "Pollo broaster";  p6.precio = 9;  p6.unidades = 40; p6.ingreso = 0;
+    Plato p7; p7.orden_pizarra = 7; p7.nombre = "Cuy chactado";    p7.precio = 25; p7.unidades = 8;  p7.ingreso = 0;
+    Plato p8; p8.orden_pizarra = 8; p8.nombre = "Tallarin saltado";p8.precio = 7;  p8.unidades = 30; p8.ingreso = 0;
+
+    menu.push_back(p1);
+    menu.push_back(p2);
+    menu.push_back(p3);
+    menu.push_back(p4);
+    menu.push_back(p5);
+    menu.push_back(p6);
+    menu.push_back(p7);
+    menu.push_back(p8);
+
+    // 1. Calcular ingreso de cada plato
+    calcularIngresos(menu);
+
+    cout << "============================================================================\n";
+    cout << "[1] INGRESO POR PLATO (INGRESO = PRECIO * UNIDADES)\n";
+    cout << "============================================================================\n";
+    for (size_t i = 0; i < menu.size(); ++i) {
+        cout << "  - " << setw(18) << left << menu[i].nombre
+             << " : S/ " << setw(2) << menu[i].precio
+             << " x " << setw(2) << menu[i].unidades
+             << " = S/ " << menu[i].ingreso << "\n";
+    }
+
+    // 2 y 5. Ordenar ranking con burbuja con bandera y contar metricas
+    vector<Plato> ranking = menu;
+    MetricasBurbuja met_original = ordenarRankingBurbuja(ranking, true);
+
+    cout << "\n============================================================================\n";
+    cout << "[2] RANKING DE RENTABILIDAD (MAYOR INGRESO; A EMPATE, MAYOR UNIDADES)\n";
+    cout << "============================================================================\n";
+    imprimirRanking(ranking);
+
+    // 3. Ingreso total, promedio, platos sobre promedio, unidades totales y plato mas vendido
+    int ingreso_total = 0;
+    int unidades_totales = 0;
+    size_t idx_mas_vendido = 0;
+
+    for (size_t i = 0; i < menu.size(); ++i) {
+        ingreso_total += menu[i].ingreso;
+        unidades_totales += menu[i].unidades;
+        if (menu[i].unidades > menu[idx_mas_vendido].unidades) {
+            idx_mas_vendido = i;
+        }
+    }
+
+    double ingreso_promedio = static_cast<double>(ingreso_total) / static_cast<double>(menu.size());
+    int platos_sobre_promedio = 0;
+    for (size_t i = 0; i < ranking.size(); ++i) {
+        if (static_cast<double>(ranking[i].ingreso) > ingreso_promedio) {
+            platos_sobre_promedio++;
+        }
+    }
+
+    cout << "\n============================================================================\n";
+    cout << "[3] INDICADORES GENERALES DEL COMEDOR\n";
+    cout << "============================================================================\n";
+    cout << fixed << setprecision(2);
+    cout << "  - Ingreso total           : S/ " << ingreso_total << "\n";
+    cout << "  - Ingreso promedio/plato  : S/ " << ingreso_promedio << "\n";
+    cout << "  - Platos sobre promedio   : " << platos_sobre_promedio << " (";
+    bool primero = true;
+    for (size_t i = 0; i < ranking.size(); ++i) {
+        if (static_cast<double>(ranking[i].ingreso) > ingreso_promedio) {
+            if (!primero) cout << ", ";
+            cout << ranking[i].nombre << " [S/ " << ranking[i].ingreso << "]";
+            primero = false;
+        }
+    }
+    cout << ")\n";
+    cout << "  - Unidades totales        : " << unidades_totales << "\n";
+    cout << "  - Plato mas vendido       : " << menu[idx_mas_vendido].nombre
+         << " (" << menu[idx_mas_vendido].unidades << " unidades)\n";
+
+    // 4. Busqueda secuencial: (a) por nombre y (b) primer plato con ingreso < S/ 250
+    cout << "\n============================================================================\n";
+    cout << "[4] BUSQUEDA SECUENCIAL EN EL RANKING\n";
+    cout << "============================================================================\n";
+
+    long long comp_busq_existe = 0;
+    string plato_existente = "Chairo";
+    int puesto_existente = buscarPuestoPorNombre(ranking, plato_existente, comp_busq_existe);
+    cout << "  (a) Buscar '" << plato_existente << "': ";
+    if (puesto_existente != -1) {
+        cout << "Puesto #" << puesto_existente << " (" << comp_busq_existe << " comparaciones)\n";
+    } else {
+        cout << "No encontrado (" << comp_busq_existe << " comparaciones)\n";
+    }
+
+    long long comp_busq_no_existe = 0;
+    string plato_inexistente = "Ceviche";
+    int puesto_inexistente = buscarPuestoPorNombre(ranking, plato_inexistente, comp_busq_no_existe);
+    cout << "  (a) Buscar '" << plato_inexistente << "': ";
+    if (puesto_inexistente != -1) {
+        cout << "Puesto #" << puesto_inexistente << " (" << comp_busq_no_existe << " comparaciones)\n";
+    } else {
+        cout << "No encontrado (" << comp_busq_no_existe << " comparaciones)\n";
+    }
+
+    long long comp_busq_menor = 0;
+    int idx_menor_250 = buscarPrimerPlatoMenorIngreso(ranking, 250, comp_busq_menor);
+    cout << "  (b) Primer plato con ingreso < S/ 250: ";
+    if (idx_menor_250 != -1) {
+        cout << ranking[idx_menor_250].nombre
+             << " (Puesto #" << (idx_menor_250 + 1)
+             << ", Ingreso: S/ " << ranking[idx_menor_250].ingreso
+             << ", " << comp_busq_menor << " comparaciones)\n";
+    } else {
+        cout << "Ninguno (" << comp_busq_menor << " comparaciones)\n";
+    }
+
+    // 5. Metricas del caso original y dos escenarios extra (ya ordenado e invertido)
+    cout << "\n============================================================================\n";
+    cout << "[5] METRICAS DEL CASO ORIGINAL Y ESCENARIOS EXTRA\n";
+    cout << "============================================================================\n";
+    cout << "  Caso original -> Pasadas: " << met_original.pasadas
+         << " | Comparaciones: " << met_original.comparaciones
+         << " | Intercambios: " << met_original.intercambios << "\n";
+
+    vector<Plato> escenario_ordenado = ranking;
+    vector<Plato> escenario_invertido = construirInvertido(ranking);
+
+    probarEscenarioExtra("Ya ordenado (segun criterios del ranking)", escenario_ordenado);
+    probarEscenarioExtra("Invertido (orden inverso al ranking)", escenario_invertido);
+
+    // 6. Interpretacion de resultados
+    cout << "\n============================================================================\n";
+    cout << "[6] INTERPRETACION DE RESULTADOS\n";
+    cout << "============================================================================\n";
+    cout << "  - El plato mas vendido (Sopa de quinua, 70 u.) no es el mas rentable\n"
+         << "    (S/ 280, puesto 6). El Lomo saltado lidera con S/ 500 (50 u.).\n"
+         << "  - En los empates de S/ 360 y S/ 300, el criterio de desempate por\n"
+         << "    mayor cantidad de unidades ubica primero a Aji de gallina (45 vs 40)\n"
+         << "    y a Chairo (60 vs 25).\n"
+         << "  - Con bandera, si el ranking ya esta ordenado hace solo 1 pasada y\n"
+         << "    0 intercambios; si esta invertido, hace 7 pasadas, 28 comparaciones\n"
+         << "    y 28 intercambios.\n";
+
+    return 0;
+}

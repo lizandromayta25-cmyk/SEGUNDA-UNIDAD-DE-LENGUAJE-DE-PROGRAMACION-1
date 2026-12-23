@@ -1,0 +1,45 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+
+    cout << "cantidad de numeros a ingresar: "endl;
+    cin >> n;
+
+    int numeros[n];
+
+    for (int i = 0; i < n; i++) {
+        cout << "Ingrese el numero " << i + 1 << ": "endl;
+        cin >> numeros[i];
+    }
+
+    cout << "\nlos numeros ingresados son:" << endl;
+    for (int i = 0; i < n; i++) {
+        cout << numeros[i] << " ";
+    }
+    cout << endl;
+    
+    cout <<"\ningressar el dato a buscar"<<endl;
+    cin >>dato;
+    
+    cout <<"\nIter\i\rnumeros[i]\rcomparacion\rpos"<< endl;
+    cin>>\n;
+    
+   for (int i = 0; i < n; i++) {
+        if (numeros[i] == buscado) {
+            pos = i;
+
+           cout << i + 1 << "\t" << i << "\t" << numeros[i] << "\t\tVerdadero\t" << pos << "\n";
+            break;
+        } else {
+            cout << i + 1 << "\t" << i << "\t" << numeros[i] << "\t\tFalso\t\t" << pos << "\n";
+        }
+    }
+
+    cout << "\n";
+    if (pos != 0) cout << "Encontrado en la posicion: " << pos << "\n";
+    else cout << "No encontrado\n";
+
+    return 0;
+}

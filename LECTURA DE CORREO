@@ -1,0 +1,38 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+int main() {
+    cout << "Hello world!" << endl;
+    string correo = "carlosmayta2@est.unap.edu.pe";
+
+    cout << "Longitud: " << correo.length() << endl;
+    cout << "primer caracter " << correo[0] << endl;
+    cout << "ultimo caracter " << correo[correo.length() - 1] << endl;
+
+    size_t pos = correo.find('@');
+    if (pos != string::npos) {
+        string usuario = correo.substr(0, pos);
+        string dominio = correo.substr(pos + 1);
+        cout << "usuario " << usuario << endl;
+        cout << "dominio " << dominio << endl;
+    }
+
+    string saludo = "hola";
+    saludo = saludo + ", " + "mundo";
+    saludo += "!";
+    cout << saludo << endl;
+    
+    string frase = " al niño le gusta python ";
+    frase.replace(frase.find("python "),6,"c++");
+    cout <<frase<<endl;
+    
+    frase.insert(9," mucho ");
+    cout <<frase<<endl;
+    
+    frase.erase(12,6);
+    cout <<frase<<endl;
+
+    return 0;
+}

@@ -1,0 +1,297 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+
+using namespace std;
+
+const string RST = "\033[0m";
+const string ROJO = "\033[1;31m";
+const string VERDE = "\033[1;32m";
+const string AMARILLO = "\033[1;33m";
+const string AZUL = "\033[1;34m";
+const string MAGENTA = "\033[1;35m";
+const string CIAN = "\033[1;36m";
+const string BLANCO = "\033[1;37m";
+
+string col(string texto, int ancho, string color) {
+    int espacios = ancho - (int)texto.length();
+    if (espacios < 0) espacios = 0;
+    return color + texto + RST + string(espacios, ' ');
+}
+
+string arrStr(int A[], int n, int res1 = -1, int res2 = -1) {
+    string s = BLANCO + "[" + RST;
+    for (int k = 0; k < n; k++) {
+        if (k == res1 || k == res2) s += AMARILLO + to_string(A[k]) + RST;
+        else s += CIAN + to_string(A[k]) + RST;
+        if (k < n - 1) s += BLANCO + ", " + RST;
+    }
+    return s + BLANCO + "]" + RST;
+}
+
+void copiarArreglo(int origen[], int destino[], int n);
+void pruebaSeleccion(int base[], int n);
+void pruebaBurbuja(int base[], int n);
+void pruebaInsercion(int base[], int n);
+void pruebaShell(int base[], int n);
+void pruebaQuickSort(int base[], int n);
+
+int main() {
+    int base[] = {64, 25, 12, 22, 11};
+    int n = 5;
+    int opcion = 0;
+    string sep = CIAN + string(98, '=') + RST;
+
+    do {
+        cout << "\n" << sep << "\n";
+        cout << AMARILLO << "        MENU DE PRUEBAS DE ESCRITORIO - METODOS DE ORDENAMIENTO " << RST << arrStr(base, n) << "\n";
+        cout << sep << "\n";
+        cout << VERDE    << "  1. " << BLANCO << "Ordenamiento por Seleccion (Selection Sort)\n";
+        cout << CIAN     << "  2. " << BLANCO << "Ordenamiento por Burbuja (Bubble Sort)\n";
+        cout << MAGENTA  << "  3. " << BLANCO << "Ordenamiento por Insercion (Insertion Sort)\n";
+        cout << AMARILLO << "  4. " << BLANCO << "Ordenamiento por Insercion con Incremento (Shell Sort)\n";
+        cout << AZUL     << "  5. " << BLANCO << "Ordenamiento Rapido (QuickSort - Lomuto)\n";
+        cout << ROJO     << "  6. " << AMARILLO << "Mostrar TODAS las pruebas de escritorio\n";
+        cout << ROJO     << "  0. " << BLANCO << "Salir\n" << RST;
+        cout << sep << "\n";
+        cout << AMARILLO << " Seleccione una opcion (0-6): " << RST;
+
+        if (!(cin >> opcion)) break;
+
+        switch (opcion) {
+            case 1: pruebaSeleccion(base, n); break;
+            case 2: pruebaBurbuja(base, n); break;
+            case 3: pruebaInsercion(base, n); break;
+            case 4: pruebaShell(base, n); break;
+            case 5: pruebaQuickSort(base, n); break;
+            case 6:
+                pruebaSeleccion(base, n);
+                pruebaBurbuja(base, n);
+                pruebaInsercion(base, n);
+                pruebaShell(base, n);
+                pruebaQuickSort(base, n);
+                break;
+            case 0:
+                cout << VERDE << "\n Saliendo del programa...\n" << RST;
+                break;
+            default:
+                cout << ROJO << "\n Opcion no valida. Intente de nuevo.\n" << RST;
+        }
+    } while (opcion != 0);
+
+    return 0;
+}
+
+void copiarArreglo(int origen[], int destino[], int n) {
+    for (int k = 0; k < n; k++) destino[k] = origen[k];
+}
+
+void pruebaSeleccion(int base[], int n) {
+    int A[5];
+    copiarArreglo(base, A, n);
+    string linea = VERDE + string(98, '=') + RST;
+    string guion = AZUL + string(98, '-') + RST;
+
+    cout << "\n" << linea << "\n" << AMARILLO << " 1. PRUEBA DE ESCRITORIO: ORDENAMIENTO POR SELECCION\n" << linea << "\n";
+    cout << BLANCO << " Arreglo Inicial: " << arrStr(A, n) << "\n" << guion << "\n";
+    cout << col("Pasada i", 10, AMARILLO) << col("Barrido j", 10, AMARILLO)
+         << col("Comparacion (A[j]<min)", 24, AMARILLO) << col("Min Actual", 14, AMARILLO)
+         << col("Accion", 18, AMARILLO) << AMARILLO << "Estado del Arreglo" << RST << "\n" << guion << "\n";
+
+    for (int i = 0; i < n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; j++) {
+            bool esMenor = (A[j] < A[minIdx]);
+            string comp = to_string(A[j]) + " < " + to_string(A[minIdx]) + (esMenor ? " (V)" : " (F)");
+            if (esMenor) minIdx = j;
+            string minTxt = "A[" + to_string(minIdx) + "]=" + to_string(A[minIdx]);
+
+            cout << col("i = " + to_string(i), 10, MAGENTA)
+                 << col("j = " + to_string(j), 10, CIAN)
+                 << col(comp, 24, esMenor ? VERDE : ROJO)
+                 << col(minTxt, 14, AMARILLO)
+                 << col(esMenor ? "Nuevo minimo" : "Sin cambio", 18, esMenor ? VERDE : BLANCO)
+                 << arrStr(A, n, i, minIdx) << "\n";
+        }
+        int valI = A[i], valMin = A[minIdx];
+        int temp = A[i]; A[i] = A[minIdx]; A[minIdx] = temp;
+        string swapTxt = "Swap(" + to_string(valI) + "<->" + to_string(valMin) + ")";
+        cout << col("Fin i", 10, AMARILLO) << col("-", 10, BLANCO)
+             << col("Cierre de pasada", 24, CIAN) << col("Pos " + to_string(i) + " fija", 14, VERDE)
+             << col(swapTxt, 18, MAGENTA) << arrStr(A, n, i) << "\n" << guion << "\n";
+    }
+    cout << VERDE << " -> ARREGLO ORDENADO (SELECCION): " << arrStr(A, n) << "\n";
+}
+
+void pruebaBurbuja(int base[], int n) {
+    int A[5];
+    copiarArreglo(base, A, n);
+    string linea = CIAN + string(98, '=') + RST;
+    string guion = AZUL + string(98, '-') + RST;
+
+    cout << "\n" << linea << "\n" << AMARILLO << " 2. PRUEBA DE ESCRITORIO: ORDENAMIENTO POR BURBUJA\n" << linea << "\n";
+    cout << BLANCO << " Arreglo Inicial: " << arrStr(A, n) << "\n" << guion << "\n";
+    cout << col("Pasada i", 10, AMARILLO) << col("Indices", 14, AMARILLO)
+         << col("Comparacion (A[j]>A[j+1])", 26, AMARILLO) << col("Accion / Intercambio", 24, AMARILLO)
+         << AMARILLO << "Estado del Arreglo" << RST << "\n" << guion << "\n";
+
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            int izq = A[j], der = A[j + 1];
+            bool mayor = (izq > der);
+            string comp = to_string(izq) + " > " + to_string(der) + (mayor ? " (Verdadero)" : " (Falso)");
+            string accion = "Ninguna";
+            if (mayor) {
+                int temp = A[j]; A[j] = A[j + 1]; A[j + 1] = temp;
+                accion = "Swap(" + to_string(izq) + "<->" + to_string(der) + ")";
+            }
+            cout << col("i = " + to_string(i), 10, MAGENTA)
+                 << col("j=" + to_string(j) + ", j+1=" + to_string(j + 1), 14, CIAN)
+                 << col(comp, 26, mayor ? VERDE : ROJO)
+                 << col(accion, 24, mayor ? AMARILLO : BLANCO)
+                 << arrStr(A, n, j, j + 1) << "\n";
+        }
+        cout << guion << "\n";
+    }
+    cout << VERDE << " -> ARREGLO ORDENADO (BURBUJA): " << arrStr(A, n) << "\n";
+}
+
+void pruebaInsercion(int base[], int n) {
+    int A[5];
+    copiarArreglo(base, A, n);
+    string linea = MAGENTA + string(98, '=') + RST;
+    string guion = AZUL + string(98, '-') + RST;
+
+    cout << "\n" << linea << "\n" << AMARILLO << " 3. PRUEBA DE ESCRITORIO: ORDENAMIENTO POR INSERCION\n" << linea << "\n";
+    cout << BLANCO << " Arreglo Inicial: " << arrStr(A, n) << "\n" << guion << "\n";
+    cout << col("Iter i", 10, AMARILLO) << col("Clave (key)", 12, AMARILLO)
+         << col("Comparacion (A[j]>key)", 24, AMARILLO) << col("Desplazamiento / Accion", 26, AMARILLO)
+         << AMARILLO << "Estado del Arreglo" << RST << "\n" << guion << "\n";
+
+    for (int i = 1; i < n; i++) {
+        int key = A[i];
+        int j = i - 1;
+        while (j >= 0 && A[j] > key) {
+            string comp = to_string(A[j]) + " > " + to_string(key) + " (Verdadero)";
+            int movido = A[j];
+            A[j + 1] = A[j];
+            string acc = "A[" + to_string(j + 1) + "] = " + to_string(movido) + " (Corre der)";
+            cout << col("i = " + to_string(i), 10, MAGENTA)
+                 << col(to_string(key), 12, AMARILLO)
+                 << col(comp, 24, VERDE)
+                 << col(acc, 26, CIAN)
+                 << arrStr(A, n, j + 1) << "\n";
+            j--;
+        }
+        A[j + 1] = key;
+        string finComp = (j >= 0) ? (to_string(A[j]) + " > " + to_string(key) + " (Falso)") : "j < 0 (Inicio)";
+        string insAcc = "Inserta key=" + to_string(key) + " en A[" + to_string(j + 1) + "]";
+        cout << col("Fin i=" + to_string(i), 10, CIAN)
+             << col(to_string(key), 12, AMARILLO)
+             << col(finComp, 24, ROJO)
+             << col(insAcc, 26, VERDE)
+             << arrStr(A, n, j + 1) << "\n" << guion << "\n";
+    }
+    cout << VERDE << " -> ARREGLO ORDENADO (INSERCION): " << arrStr(A, n) << "\n";
+}
+
+void pruebaShell(int base[], int n) {
+    int A[5];
+    copiarArreglo(base, A, n);
+    string linea = AMARILLO + string(98, '=') + RST;
+    string guion = AZUL + string(98, '-') + RST;
+
+    cout << "\n" << linea << "\n" << AMARILLO << " 4. PRUEBA DE ESCRITORIO: INSERCION CON INCREMENTO (SHELL SORT)\n" << linea << "\n";
+    cout << BLANCO << " Arreglo Inicial: " << arrStr(A, n) << "\n" << guion << "\n";
+    cout << col("Salto k", 10, AMARILLO) << col("Indice i", 10, AMARILLO)
+         << col("Temp", 10, AMARILLO) << col("Comparacion (A[j-k]>T)", 24, AMARILLO)
+         << col("Accion", 20, AMARILLO) << AMARILLO << "Estado del Arreglo" << RST << "\n" << guion << "\n";
+
+    for (int gap = n / 2; gap > 0; gap /= 2) {
+        for (int i = gap; i < n; i++) {
+            int temp = A[i];
+            int j = i;
+            while (j >= gap && A[j - gap] > temp) {
+                string comp = to_string(A[j - gap]) + " > " + to_string(temp) + " (V)";
+                A[j] = A[j - gap];
+                string acc = "A[" + to_string(j) + "] = A[" + to_string(j - gap) + "] (" + to_string(A[j]) + ")";
+                cout << col("k = " + to_string(gap), 10, MAGENTA)
+                     << col("i = " + to_string(i), 10, CIAN)
+                     << col(to_string(temp), 10, AMARILLO)
+                     << col(comp, 24, VERDE)
+                     << col(acc, 20, CIAN)
+                     << arrStr(A, n, j, j - gap) << "\n";
+                j -= gap;
+            }
+            string compFin = (j >= gap) ? (to_string(A[j - gap]) + " > " + to_string(temp) + " (F)") : "Fin salto";
+            A[j] = temp;
+            string accFin = "A[" + to_string(j) + "] = " + to_string(temp);
+            cout << col("k = " + to_string(gap), 10, MAGENTA)
+                 << col("Fin i=" + to_string(i), 10, CIAN)
+                 << col(to_string(temp), 10, AMARILLO)
+                 << col(compFin, 24, ROJO)
+                 << col(accFin, 20, VERDE)
+                 << arrStr(A, n, j) << "\n";
+        }
+        cout << guion << "\n";
+    }
+    cout << VERDE << " -> ARREGLO ORDENADO (SHELL SORT): " << arrStr(A, n) << "\n";
+}
+
+int particionQS(int A[], int inicio, int fin, int n, int &paso) {
+    paso++;
+    int pivote = A[fin];
+    int i = inicio - 1;
+    string guion = AZUL + string(98, '-') + RST;
+
+    cout << "\n" << MAGENTA << " [Particion " << paso << "] " << BLANCO << "Subarreglo A[" << inicio << ".." << fin
+         << "] | " << AMARILLO << "Pivote P = A[" << fin << "] = " << pivote << RST << "\n" << guion << "\n";
+    cout << col("Iter j", 10, AMARILLO) << col("A[j]", 8, AMARILLO)
+         << col("Comparacion (A[j]<=P)", 24, AMARILLO) << col("Valor i", 10, AMARILLO)
+         << col("Intercambio", 22, AMARILLO) << AMARILLO << "Estado del Arreglo" << RST << "\n" << guion << "\n";
+
+    for (int j = inicio; j < fin; j++) {
+        int valJ = A[j];
+        bool cond = (valJ <= pivote);
+        string comp = to_string(valJ) + " <= " + to_string(pivote) + (cond ? " (V)" : " (F)");
+        string acc = "Ninguno";
+        if (cond) {
+            i++;
+            int valI = A[i];
+            int t = A[i]; A[i] = A[j]; A[j] = t;
+            acc = "A[" + to_string(i) + "]<->A[" + to_string(j) + "] (" + to_string(valI) + "<->" + to_string(valJ) + ")";
+        }
+        cout << col("j = " + to_string(j), 10, CIAN)
+             << col(to_string(valJ), 8, BLANCO)
+             << col(comp, 24, cond ? VERDE : ROJO)
+             << col(to_string(i), 10, MAGENTA)
+             << col(acc, 22, cond ? AMARILLO : BLANCO)
+             << arrStr(A, n, i, j) << "\n";
+    }
+    int pos = i + 1, ant = A[pos];
+    int t = A[pos]; A[pos] = A[fin]; A[fin] = t;
+    string cierre = "A[" + to_string(pos) + "]<->A[" + to_string(fin) + "] (" + to_string(ant) + "<->" + to_string(pivote) + ")";
+    cout << col("Cierre", 10, AMARILLO) << col("-", 8, BLANCO)
+         << col("Ubica pivote", 24, CIAN) << col("i+1=" + to_string(pos), 10, VERDE)
+         << col(cierre, 22, MAGENTA) << arrStr(A, n, pos) << "\n" << guion << "\n";
+    return pos;
+}
+
+void recQuickSort(int A[], int inicio, int fin, int n, int &paso) {
+    if (inicio < fin) {
+        int p = particionQS(A, inicio, fin, n, paso);
+        recQuickSort(A, inicio, p - 1, n, paso);
+        recQuickSort(A, p + 1, fin, n, paso);
+    }
+}
+
+void pruebaQuickSort(int base[], int n) {
+    int A[5], paso = 0;
+    copiarArreglo(base, A, n);
+    string linea = AZUL + string(98, '=') + RST;
+
+    cout << "\n" << linea << "\n" << AMARILLO << " 5. PRUEBA DE ESCRITORIO: ORDENAMIENTO RAPIDO (QUICKSORT)\n" << linea << "\n";
+    cout << BLANCO << " Arreglo Inicial: " << arrStr(A, n) << "\n";
+    recQuickSort(A, 0, n - 1, n, paso);
+    cout << VERDE << "\n -> ARREGLO ORDENADO (QUICKSORT): " << arrStr(A, n) << "\n";
+}

@@ -1,0 +1,86 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+
+using namespace std;
+
+int numParticion = 0;
+string obtenerArregloTexto(int A[], int n);
+void quickSort(int A[], int inicio, int fin, int n);
+
+int main() {
+    int A[] = {64, 25, 12, 22, 11};
+    int n = 5;
+    string linea(104, '=');
+
+    cout << linea << "\n                PRUEBA DE ESCRITORIO: ORDENAMIENTO RAPIDO (QUICKSORT - LOMUTO)\n" << linea << "\n";
+    cout << " Arreglo Original: " << obtenerArregloTexto(A, n) << "\n";
+    quickSort(A, 0, n - 1, n);
+    cout << "\n" << linea << "\n ARREGLO FINAL ORDENADO: " << obtenerArregloTexto(A, n) << "\n" << linea << "\n";
+
+    return 0;
+}
+
+string obtenerArregloTexto(int A[], int n) {
+    string s = "[";
+    for (int k = 0; k < n; k++) {
+        s += to_string(A[k]);
+        if (k < n - 1) s += ", ";
+    }
+    return s + "]";
+}
+
+int particionLomuto(int A[], int inicio, int fin, int n) {
+    numParticion++;
+    int pivote = A[fin];
+    int i = inicio - 1;
+    string linea(104, '=');
+    string guion(104, '-');
+
+    cout << "\n" << linea << "\n PASO " << numParticion << ": PARTICION DEL SUBARREGLO A[" << inicio << ".." << fin << "]\n" << linea << "\n";
+    cout << " * Estado inicial : " << obtenerArregloTexto(A, n) << "\n";
+    cout << " * Limites        : inicio = " << inicio << ", fin = " << fin << "\n";
+    cout << " * Pivote (P)     : A[" << fin << "] = " << pivote << "\n";
+    cout << " * Valor inicial i: " << i << "\n" << guion << "\n";
+    cout << left << setw(11) << "Iteracion" << setw(10) << "A[j]" << setw(25) << "Comparacion (A[j] <= P)"
+         << setw(10) << "Valor i" << setw(26) << "Accion / Intercambio" << "Estado del Arreglo\n" << guion << "\n";
+
+    for (int j = inicio; j < fin; j++) {
+        int valJ = A[j];
+        bool cond = (valJ <= pivote);
+        string comp = to_string(valJ) + " <= " + to_string(pivote) + (cond ? " (Verdadero)" : " (Falso)");
+        string accion = "Ninguna";
+
+        if (cond) {
+            i++;
+            int valI = A[i];
+            int temp = A[i]; A[i] = A[j]; A[j] = temp;
+            accion = "A[" + to_string(i) + "] <-> A[" + to_string(j) + "] (" + to_string(valI) + "<->" + to_string(valJ) + ")";
+        }
+
+        cout << left << setw(11) << ("j = " + to_string(j)) << setw(10) << valJ << setw(25) << comp
+             << setw(10) << i << setw(26) << accion << obtenerArregloTexto(A, n) << "\n";
+    }
+
+    int pos = i + 1;
+    int valAntes = A[pos];
+    int temp = A[pos]; A[pos] = A[fin]; A[fin] = temp;
+
+    string cierre = "A[" + to_string(pos) + "] <-> A[" + to_string(fin) + "] (" + to_string(valAntes) + "<->" + to_string(pivote) + ")";
+    cout << guion << "\n" << left << setw(11) << "Cierre" << setw(10) << "-" << setw(25) << "Fin del ciclo"
+         << setw(10) << ("i+1 = " + to_string(pos)) << setw(26) << cierre << obtenerArregloTexto(A, n) << "\n" << guion << "\n";
+    cout << " -> Resultado: El elemento " << pivote << " queda FIJO en el indice " << pos << ".\n";
+
+    return pos;
+}
+
+void quickSort(int A[], int inicio, int fin, int n) {
+    if (inicio < fin) {
+        int p = particionLomuto(A, inicio, fin, n);
+        quickSort(A, inicio, p - 1, n);
+        quickSort(A, p + 1, fin, n);
+    } else if (inicio == fin) {
+        cout << "\n [Caso Base] Subarreglo A[" << inicio << ".." << fin << "] = [" << A[inicio]
+             << "] tiene 1 solo elemento -> Queda FIJO en el indice " << inicio << ".\n";
+    }
+}

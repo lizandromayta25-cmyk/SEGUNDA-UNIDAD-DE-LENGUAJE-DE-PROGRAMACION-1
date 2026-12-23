@@ -1,0 +1,199 @@
+#include <iostream>
+#include <iomanip>
+
+using namespace std;
+
+const int DIAS = 7;
+
+// Muestra los valores de un arreglo separados por comas
+void mostrarArreglo(int arr[], int n) {
+    cout << "[";
+    for (int i = 0; i < n; i++) {
+        cout << arr[i];
+        if (i < n - 1) {
+            cout << ", ";
+        }
+    }
+    cout << "]";
+}
+
+// Copia un arreglo para no alterar el original cuando hacemos pruebas
+void copiarArreglo(int origen[], int destino[], int n) {
+    for (int i = 0; i < n; i++) {
+        destino[i] = origen[i];
+    }
+}
+
+// 1 y 4. Ordena de MAYOR a MENOR usando Seleccion y cuenta comparaciones e intercambios
+void ordenarPorSeleccion(int arr[], int n, int &comparaciones, int &intercambios, bool mostrarPasos) {
+    comparaciones = 0;
+    intercambios = 0;
+
+    for (int i = 0; i < n - 1; i++) {
+        int posMayor = i; // Suponemos que el mayor esta en la posicion i
+
+        // Buscamos el numero mas grande en el resto del arreglo
+        for (int j = i + 1; j < n; j++) {
+            comparaciones++;
+            if (arr[j] > arr[posMayor]) {
+                posMayor = j;
+            }
+        }
+
+        // Colocamos el mayor encontrado en la posicion i
+        int temp = arr[i];
+        arr[i] = arr[posMayor];
+        arr[posMayor] = temp;
+        intercambios++;
+
+        if (mostrarPasos) {
+            cout << "   Paso " << (i + 1) << ": mayor = " << arr[i] << " -> ";
+            mostrarArreglo(arr, n);
+            cout << "\n";
+        }
+    }
+}
+
+// 4. Ordena de MAYOR a MENOR usando Insercion y cuenta comparaciones y movimientos
+void ordenarPorInsercion(int arr[], int n, int &comparaciones, int &movimientos) {
+    comparaciones = 0;
+    movimientos = 0;
+
+    for (int i = 1; i < n; i++) {
+        int actual = arr[i];
+        int j = i - 1;
+
+        // Movemos hacia la derecha los elementos menores que 'actual'
+        while (j >= 0) {
+            comparaciones++;
+            if (arr[j] < actual) {
+                arr[j + 1] = arr[j];
+                movimientos++;
+                j--;
+            } else {
+                break;
+            }
+        }
+        arr[j + 1] = actual;
+    }
+}
+
+// 3. Busqueda secuencial en la lista original para hallar el gasto mas alto y su dia
+void buscarGastoMaximo(int gastos[], string dias[], int n, int &mayorGasto, string &diaMayor, int &comparaciones) {
+    comparaciones = 0;
+    mayorGasto = gastos[0];
+    diaMayor = dias[0];
+
+    for (int i = 1; i < n; i++) {
+        comparaciones++;
+        if (gastos[i] > mayorGasto) {
+            mayorGasto = gastos[i];
+            diaMayor = dias[i];
+        }
+    }
+}
+
+// Funcion auxiliar para probar y mostrar un escenario completo
+void probarEscenario(string nombreEscenario, int base[], int n, bool mostrarPasos) {
+    int copiaSel[DIAS];
+    int copiaIns[DIAS];
+    int compSel = 0, interSel = 0;
+    int compIns = 0, movIns = 0;
+
+    copiarArreglo(base, copiaSel, n);
+    copiarArreglo(base, copiaIns, n);
+
+    ordenarPorSeleccion(copiaSel, n, compSel, interSel, mostrarPasos);
+    ordenarPorInsercion(copiaIns, n, compIns, movIns);
+
+    cout << "\n------------------------------------------------------------\n";
+    cout << "ESCENARIO: " << nombreEscenario << "\n";
+    cout << "Lista inicial : ";
+    mostrarArreglo(base, n);
+    cout << "\nLista ordenada: ";
+    mostrarArreglo(copiaSel, n);
+    cout << "\n";
+    cout << "-> Seleccion: " << compSel << " comparaciones | " << interSel << " intercambios\n";
+    cout << "-> Insercion: " << compIns << " comparaciones | " << movIns << " movimientos\n";
+}
+
+int main() {
+    string dias[DIAS] = {"Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"};
+    int gastosOriginales[DIAS] = {12, 5, 20, 8, 15, 3, 10};
+
+    int gastosOrdenadosSel[DIAS];
+    int compSel = 0, interSel = 0;
+
+    cout << "============================================================\n";
+    cout << "      CONTROL DE GASTOS SEMANALES (EN SOLES)\n";
+    cout << "============================================================\n";
+
+    // 1. Ordenar gastos de mayor a menor con seleccion
+    copiarArreglo(gastosOriginales, gastosOrdenadosSel, DIAS);
+    cout << "\n1) ORDENAMIENTO POR SELECCION (MAYOR A MENOR):\n";
+    ordenarPorSeleccion(gastosOrdenadosSel, DIAS, compSel, interSel, true);
+    cout << "   Resultado final: ";
+    mostrarArreglo(gastosOrdenadosSel, DIAS);
+    cout << "\n";
+
+    // 2. Total, promedio y dias por encima del promedio
+    int total = 0;
+    for (int i = 0; i < DIAS; i++) {
+        total += gastosOriginales[i];
+    }
+    double promedio = (double)total / DIAS;
+
+    int diasSobrePromedio = 0;
+    for (int i = 0; i < DIAS; i++) {
+        if (gastosOriginales[i] > promedio) {
+            diasSobrePromedio++;
+        }
+    }
+
+    cout << "\n2) TOTAL, PROMEDIO Y DIAS SOBRE EL PROMEDIO:\n";
+    cout << fixed << setprecision(2);
+    cout << "   - Gasto total en la semana : S/ " << total << "\n";
+    cout << "   - Promedio diario          : S/ " << promedio << "\n";
+    cout << "   - Dias sobre el promedio   : " << diasSobrePromedio << " (";
+
+    bool primero = true;
+    for (int i = 0; i < DIAS; i++) {
+        if (gastosOriginales[i] > promedio) {
+            if (!primero) cout << ", ";
+            cout << dias[i] << " con S/ " << gastosOriginales[i];
+            primero = false;
+        }
+    }
+    cout << ")\n";
+
+    // 3. Busqueda secuencial del gasto mas alto
+    int mayorGasto = 0, compBusqueda = 0;
+    string diaMayor = "";
+    buscarGastoMaximo(gastosOriginales, dias, DIAS, mayorGasto, diaMayor, compBusqueda);
+
+    cout << "\n3) BUSQUEDA SECUENCIAL DEL GASTO MAS ALTO:\n";
+    cout << "   - Mayor gasto    : S/ " << mayorGasto << "\n";
+    cout << "   - Dia            : " << diaMayor << "\n";
+    cout << "   - Comparaciones  : " << compBusqueda << "\n";
+
+    // 4 y 5. Comparacion con insercion y escenarios extra (ya ordenado e invertido)
+    int yaOrdenado[DIAS] = {20, 15, 12, 10, 8, 5, 3};
+    int invertido[DIAS]  = {3, 5, 8, 10, 12, 15, 20};
+
+    cout << "\n4 y 5) COMPARACION SELECCION VS INSERCION Y ESCENARIOS EXTRA:\n";
+    probarEscenario("Gastos originales de la semana", gastosOriginales, DIAS, false);
+    probarEscenario("Ya ordenado (mayor a menor)", yaOrdenado, DIAS, false);
+    probarEscenario("Invertido (menor a mayor)", invertido, DIAS, false);
+
+    cout << "\nINTERPRETACION:\n";
+    cout << "   - En la semana gastaste S/ 73 (promedio S/ 10.43) y tu mayor gasto\n";
+    cout << "     fue el Miercoles con S/ 20. Solo 3 dias superaron el promedio.\n";
+    cout << "   - Seleccion siempre hace 21 comparaciones y 6 intercambios,\n";
+    cout << "     sin importar si la lista esta ordenada o desordenada.\n";
+    cout << "   - Insercion hace 13 comparaciones en la lista original, solo 6\n";
+    cout << "     si ya esta ordenada (0 movimientos) y 21 comparaciones con 21\n";
+    cout << "     movimientos si esta invertida. Por eso, insercion trabaja menos\n";
+    cout << "     cuando los datos ya estan ordenados o casi ordenados.\n";
+
+    return 0;
+}

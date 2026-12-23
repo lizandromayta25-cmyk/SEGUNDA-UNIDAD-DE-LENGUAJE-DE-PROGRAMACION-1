@@ -1,0 +1,24 @@
+#include <iostream>
+
+using namespace std;
+
+int factorial(int n);
+
+int factorial(int n) {
+    if (n == 0)
+        return 1;
+    else
+        return factorial(n - 1) * n;
+}
+
+int main()
+{
+    cout << "hello world" << endl;
+    int n;
+
+    cout << "ingresar un numero entero y positivo n:";
+    cin >> n;
+    cout << "el factorial de " << n << " es :" << factorial(n) << endl;
+
+    return 0;
+}
